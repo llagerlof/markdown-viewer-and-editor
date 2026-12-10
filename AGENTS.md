@@ -9,7 +9,7 @@
 - Use `crepe.on(listener => listener.markdownUpdated(...))` to listen for changes from the Milkdown side.
 - Milkdown helpers live in `src/milkdown/`: `htmlPlugin.js` renders raw HTML (always sanitized with DOMPurify), `unescape.js` removes needless serializer escapes only when the parsed document stays identical, and `listSpread.js` works around Milkdown serializing tight lists as loose ones.
 - The read-only preview must never write back to the source; only edits made in edit mode propagate.
-- Access `localStorage` only through `src/storage.js`.
+- Access `localStorage` only through `src/storage.js`. Documents saved explicitly in the browser (slots) are managed by `src/documents.js`, built on `storage.js`; the autosaved draft is separate from them.
 - Prefer small, focused edits and keep the visual style simple, clear and accessible.
 - Do not use esm.sh or CDN imports for Milkdown. All dependencies come from npm.
 - If it was necessary to create or modify resources that do not comply with the AGENTS.md guidelines, update the AGENTS.md accordingly. If necessary, update the README.md as well.

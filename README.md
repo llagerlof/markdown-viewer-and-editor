@@ -10,8 +10,9 @@ A two-pane Markdown workspace built with Svelte, Milkdown and Vite.
 - **Full source / Full preview** — show only the Markdown source, or only the rendered Markdown in a centered reading column whose width is configurable in percent or pixels (70% by default) from the preview heading. Press `Esc` to return to the split view.
 - **Resizable split** — drag the handle between the panes, or focus it and use the arrow keys / Home / End. Double-click resets it to 40/60.
 - **New / Open / Download** — start a new empty document, load a local `.md` file (or drop it onto the source pane) and download the current content as `.md`.
-- **Status bar** — word, character and line counts, plus the state of the automatic in-browser save.
-- Content, split ratio, full view preference and reading width are saved in `localStorage`.
+- **Save / Open saved** — keep documents in the browser. **Save** (or `Ctrl+S`) stores the current document in a slot and overwrites that same slot on later saves. Empty documents are not saved; saving a slot after clearing its content deletes it from the browser and starts a new document, as **New** does. **Open saved** lists the stored documents to load or delete them; loading one binds the editor to its slot. **New** and **Open** start a new document, whose next save creates a new slot.
+- **Status bar** — word, character and line counts, the current slot (and whether it has unsaved changes), plus the state of the automatic draft save.
+- The current draft, split ratio, full view preference and reading width are saved in `localStorage`.
 - Stacked layout on mobile.
 
 ## Tech Stack
@@ -30,13 +31,14 @@ A two-pane Markdown workspace built with Svelte, Milkdown and Vite.
 ```
 src/
   main.js                – Svelte mount point
-  App.svelte             – Layout, toolbar, state, file new/open/download
+  App.svelte             – Layout, toolbar, state, file new/open/save/download
   SourceEditor.svelte    – Textarea + highlight.js overlay
   MilkdownEditor.svelte  – Milkdown Crepe wrapper and sync logic
   Splitter.svelte        – Accessible resize handle between panes
   milkdown/htmlPlugin.js – Renders raw HTML nodes (sanitized)
   milkdown/unescape.js   – Removes needless serializer escapes safely
   milkdown/listSpread.js – Keeps tight lists tight when serializing
+  documents.js           – Documents saved in the browser (slots)
   storage.js             – Safe localStorage wrapper
   app.css                – Global styles and design tokens
 index.html               – HTML shell

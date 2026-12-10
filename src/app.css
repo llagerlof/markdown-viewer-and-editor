@@ -188,6 +188,110 @@ body {
   color: var(--accent);
 }
 
+.btn-danger {
+  color: var(--danger);
+}
+
+.btn-danger:hover {
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+}
+
+/* Saved documents dialog */
+
+.documents-dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(80vh, 640px);
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.documents-dialog::backdrop {
+  background: rgb(16 24 40 / 35%);
+}
+
+.dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.dialog-heading h2 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 1rem;
+}
+
+.documents-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.documents-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.documents-item.is-current {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.documents-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.documents-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.documents-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.documents-meta {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.documents-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.documents-empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
 /* Workspace */
 
 .workspace {
@@ -322,6 +426,14 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.status-document {
+  overflow: hidden;
+  max-width: 30ch;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.status-document.is-error,
 .status-save.is-error {
   color: var(--danger);
   font-weight: 600;
@@ -363,5 +475,9 @@ body {
 
   .status-stats {
     margin-left: 0;
+  }
+
+  .status-document {
+    max-width: 16ch;
   }
 }

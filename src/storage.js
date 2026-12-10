@@ -8,6 +8,9 @@ export const STORAGE_KEYS = {
   fullWidth: "markdown-editor-full-width",
   readingWidth: "markdown-editor-reading-width",
   fileName: "markdown-editor-file-name",
+  // Documents saved explicitly in the browser, and the one the editor is bound to
+  documents: "markdown-editor-documents",
+  currentDocument: "markdown-editor-current-document",
 };
 
 export function readStorage(key, fallback = null) {
@@ -26,4 +29,18 @@ export function writeStorage(key, value) {
   } catch {
     return false;
   }
+}
+
+export function readJSON(key, fallback = null) {
+  const value = readStorage(key);
+  if (value === null) return fallback;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeJSON(key, value) {
+  return writeStorage(key, JSON.stringify(value));
 }
