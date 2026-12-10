@@ -22,6 +22,7 @@
     new: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M12 18v-6M9 15h6",
     open: "M6 14l1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2",
     save: "M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2ZM17 21v-8H7v8M7 3v5h8",
+    check: "M20 6 9 17l-5-5",
     library: "M3 3h18v5H3ZM5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4",
     download: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3",
     edit: "M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z",
@@ -49,6 +50,14 @@
   let currentDocId = $state(readStorage(STORAGE_KEYS.currentDocument, ""));
   let documentError = $state(false);
   let documentsDialog;
+  // Feedback animations: a short-lived toast, the Save button pulse and the panes fade-in
+  const NOTICE_DURATION = 2200;
+  let notice = $state(null);
+  let noticeTimeout = null;
+  let justSaved = $state(false);
+  let justSavedTimeout = null;
+  let sourcePanel;
+  let previewPanel;
 
   const stats = $derived.by(() => {
     const trimmed = markdown.trim();
@@ -192,6 +201,41 @@
     writeStorage(STORAGE_KEYS.currentDocument, id);
   }
 
+  function prefersReducedMotion() {
+    return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  }
+
+  function showNotice(text, tone = "success") {
+    clearTimeout(noticeTimeout);
+    notice = { id: (notice?.id ?? 0) + 1, text, tone };
+    noticeTimeout = setTimeout(() => (notice = null), NOTICE_DURATION);
+  }
+
+  async function playSavedFeedback() {
+    clearTimeout(justSavedTimeout);
+    // Restart the pulse when saving again while it is still running
+    justSaved = false;
+    await tick();
+    justSaved = true;
+    justSavedTimeout = setTimeout(() => (justSaved = false), 1500);
+  }
+
+  // Fade the panes in so it is clear that their content was replaced
+  async function playLoadedFeedback(name) {
+    showNotice(`Opened “${name}”`, "info");
+    await tick();
+    if (prefersReducedMotion()) return;
+    for (const panel of [sourcePanel, previewPanel]) {
+      panel?.animate(
+        [
+          { opacity: 0.25, transform: "translateY(8px)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 380, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }
+      );
+    }
+  }
+
   function newDocument() {
     if (markdown.trim() && !confirm("Discard the current content and start a new document?")) return;
 
@@ -215,6 +259,7 @@
         }
         documents = listDocuments();
         resetDocument();
+        showNotice("Empty document removed from this browser", "info");
       }
       return;
     }
@@ -223,10 +268,13 @@
     const id = saveDocument({ id: currentDocId, fileName, content: markdown });
     if (id === null) {
       documentError = true;
+      showNotice("Could not save: storage full or unavailable", "error");
       return;
     }
     setCurrentDocId(id);
     documents = listDocuments();
+    showNotice("Saved in this browser");
+    playSavedFeedback();
   }
 
   function openDocumentsDialog() {
@@ -247,6 +295,7 @@
     setFileName(doc.fileName);
     setCurrentDocId(doc.id);
     documentsDialog.close();
+    playLoadedFeedback(doc.title);
   }
 
   function removeDocument(doc) {
@@ -266,6 +315,7 @@
       setFileName(file.name);
       // An opened file is a new document: saving it creates a new slot
       setCurrentDocId("");
+      playLoadedFeedback(file.name);
     } catch (error) {
       console.error("Failed to read the file:", error);
       alert(`Could not read "${file.name}".`);
@@ -339,8 +389,14 @@
           {@render icon("open")}
           <span class="btn-label">Open</span>
         </button>
-        <button type="button" class="btn" onclick={saveToBrowser} title="Save in this browser (Ctrl+S)">
-          {@render icon("save")}
+        <button
+          type="button"
+          class="btn btn-save"
+          class:is-saved={justSaved}
+          onclick={saveToBrowser}
+          title="Save in this browser (Ctrl+S)"
+        >
+          {@render icon(justSaved ? "check" : "save")}
           <span class="btn-label">Save</span>
         </button>
         <button
@@ -454,6 +510,7 @@
     aria-label="Markdown workspace"
   >
     <section
+      bind:this={sourcePanel}
       class="panel panel-source"
       class:is-drop-target={draggingFile}
       aria-labelledby="source-title"
@@ -484,6 +541,7 @@
     {/if}
 
     <section
+      bind:this={previewPanel}
       class="panel panel-preview"
       aria-labelledby="preview-title"
       hidden={fullView === "source"}
@@ -552,4 +610,15 @@
       {saveLabel}
     </span>
   </footer>
+
+  <div class="toast-region" role="status" aria-live="polite">
+    {#if notice}
+      {#key notice.id}
+        <div class="toast toast-{notice.tone}">
+          {#if notice.tone === "success"}{@render icon("check")}{/if}
+          <span>{notice.text}</span>
+        </div>
+      {/key}
+    {/if}
+  </div>
 </div>
